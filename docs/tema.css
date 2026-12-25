@@ -131,3 +131,5 @@ a.marca:hover strong { text-decoration: underline; }
 .vis-ponto { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #16865D; box-shadow: 0 0 0 0 rgba(22,134,93,.5); animation: visPulso 2.2s infinite; }
 @keyframes visPulso { 70% { box-shadow: 0 0 0 7px rgba(22,134,93,0); } 100% { box-shadow: 0 0 0 0 rgba(22,134,93,0); } }
 @media (prefers-reduced-motion: reduce) { .vis-ponto { animation: none; } }
+/* menu com 7 itens: a data do rodapé não cabe até 1400 px */
+@media (min-width: 861px) and (max-width: 1400px) { .menu-rodape { display: none; } }
