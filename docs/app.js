@@ -126,7 +126,7 @@ async function ficha(raiz) {
 const FONTES = { emendas: ["Emendas parlamentares", "#6b4fa0", "pagamentos recebidos de emendas (Portal da Transparência)", "parlamentares/autores"],
   deputados: ["Cota dos deputados federais", "#2463A6", "notas da cota parlamentar", "deputados"],
   senadores: ["Cota dos senadores", "#10243A", "notas da cota parlamentar (CEAPS)", "senadores"],
-  estaduais: ["Deputados estaduais (CE, BA, RN)", "#16865D", "notas da verba indenizatória", "Assembleias"],
+  estaduais: ["Deputados estaduais (CE, BA, RN, MG)", "#16865D", "notas da verba indenizatória", "Assembleias"],
   municipios: ["Prefeituras do Ceará", "#D69A32", "empenhos (TCE-CE), líquidos de anulações", "prefeituras"] };
 const linkFonte = (f, cnpj, uf) => ({ emendas: `https://portaldatransparencia.gov.br/pessoa-juridica/${cnpj}`, senadores: `https://quantocustaum.com/quanto-custa-senadores/#forn-${cnpj}`,
   deputados: "https://quantocustaum.com/quanto-custa-deputados/#fornecedores", estaduais: "https://quantocustaum.com/quanto-custa-deputados-estaduais/",
@@ -135,7 +135,7 @@ async function carregarCruz() { if (E.cruz === undefined) E.cruz = await getJSON
 async function recebimentosHTML(raiz) {
   const d = await getJSON(`dados/cruz/${raiz.slice(0, 2)}.json`).catch(() => null);
   const r = d && d[raiz];
-  if (!r) return `<h2 class="d-sec">Recebe dinheiro público?</h2><p class="dica">Não encontramos esta empresa entre quem recebeu emendas parlamentares nem entre os fornecedores de deputados, senadores, deputados estaduais (CE, BA, RN) e prefeituras do Ceará que o Quanto Custa acompanha.</p>`;
+  if (!r) return `<h2 class="d-sec">Recebe dinheiro público?</h2><p class="dica">Não encontramos esta empresa entre quem recebeu emendas parlamentares nem entre os fornecedores de deputados, senadores, deputados estaduais (CE, BA, RN, MG) e prefeituras do Ceará que o Quanto Custa acompanha.</p>`;
   const fs = Object.keys(FONTES).filter((f) => r[f]), tot = soma(fs.map((f) => r[f].v));
   return `<h2 class="d-sec">Recebe dinheiro público? Sim — ${curto(tot)} <span class="sub">(valores da época)</span></h2>
     <div class="rec-lista">${fs.map((f) => { const x = r[f], [nome, cor, oque, quem] = FONTES[f];
