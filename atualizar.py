@@ -112,7 +112,8 @@ def cruzar(ag: pgfn.Agregador, fontes: Path, tri: str) -> dict:
                     ("deputados", lambda: R.ler_deputados(fontes / "deputados" / "docs" / "dados")),
                     ("senadores", lambda: R.ler_senadores(fontes / "senadores" / "docs" / "dados")),
                     ("estaduais", lambda: R.ler_estaduais(fontes / "estaduais" / "docs" / "dados")),
-                    ("municipios", lambda: R.ler_municipios(fontes / "municipios" / "docs" / "dados"))):
+                    ("municipios", lambda: R.ler_municipios(fontes / "municipios" / "docs" / "dados",
+                                                              [fontes / p / "docs" / "dados" for p in ("municipios-detalhe", "municipios-historico")]))):
         t0 = time.time()
         try:
             f()
@@ -120,6 +121,9 @@ def cruzar(ag: pgfn.Agregador, fontes: Path, tri: str) -> dict:
         except Exception as e:  # noqa: BLE001
             situacao[nome] = f"falhou: {str(e)[:150]}"
         print(f"  cruzamento {nome}: {situacao[nome]} ({time.time() - t0:.0f} s, {len(R.d)} empresas até aqui)")
+    vazias = [f for f in cruzamento.FONTES if situacao[f] == "ok" and not any(f in x for x in R.d.values())]
+    if vazias:   # 14/12/2026: o nota a nota do Ceará mudou de repositório e o site ficou semanas com R$ 0, marcado como "ok"
+        raise RuntimeError(f"cruzamento: nada lido de {vazias}; mantém o último cruzamento bom")
     linhas, detalhes = [], {}
     for rz, por_fonte in R.d.items():
         e = ag.emp.get(rz)
@@ -203,6 +207,8 @@ def main():
     gravar("meta.json", meta)
     print(json.dumps({k: resumo[k] for k in ("total", "base", "situacao", "pessoa", "empresas_devedoras", "pessoas_devedoras_aprox", "concentracao")}, ensure_ascii=False, indent=1))
     print("situações originais:", resumo["situacoes_originais"])
+    if (meta.get("cruzamento") or {}).get("erro"):   # publica o resto, mas o robô fica vermelho
+        sys.exit(1)
 
 
 if __name__ == "__main__":

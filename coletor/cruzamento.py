@@ -4,7 +4,7 @@ Fontes (todas pelo CNPJ, somadas pela raiz = 8 primeiros números):
   emendas    — Portal da Transparência (CGU): emendas parlamentares por favorecido (quem recebeu o dinheiro)
   deputados  — notas da cota parlamentar dos deputados federais (site quanto-custa-deputados)
   senadores  — notas da cota dos senadores (CEAPS) (site quanto-custa-senadores)
-  estaduais  — verba indenizatória dos deputados estaduais CE/BA/RN (site quanto-custa-deputados-estaduais)
+  estaduais  — verba indenizatória dos deputados estaduais, de todos os estados cobertos (site quanto-custa-deputados-estaduais)
   municipios — empenhos das prefeituras e câmaras do Ceará, nota a nota (TCE-CE) (site quanto-custa-municipios)
 Só fatos: receber dinheiro público e ter dívida inscrita não é, por si só, irregular.
 """
@@ -138,10 +138,10 @@ class Recebimentos:
                 if o.get("tipo") == "PJ":
                     self.add("estaduais", o.get("doc"), o.get("total"), ano, quem=f"Assembleia {uf}", n=o.get("notas") or 1, nome=o.get("nome"))
 
-    def ler_municipios(self, base: Path):
-        """docs/dados/f/<sim>/<ano>.json ({colunas: [nome, cnpj, tipo, municipio, valor, notas, ...], linhas}); valor = empenhado líquido."""
+    def ler_municipios(self, base: Path, detalhes=()):
+        """base = nomes das cidades (resumo.json); detalhes = pastas com f/<sim>/<ano>.json, em repositórios à parte. Cada arquivo: ({colunas: [nome, cnpj, tipo, municipio, valor, notas, ...], linhas}); valor = empenhado líquido."""
         cidades = {m["sim"]: m["nome"].title() for m in (_ler(base / "resumo.json") or {}).get("municipios", [])}
-        for f in sorted(base.glob("f/*/[12][0-9][0-9][0-9].json")):
+        for f in sorted(x for d in (detalhes or [base]) for x in d.glob("f/*/[12][0-9][0-9][0-9].json")):
             pagou = cidades.get(f.parent.name, f.parent.name)   # quem pagou: a prefeitura da pasta (não a cidade do fornecedor)
             d = _ler(f) or {}
             c = d.get("colunas") or []

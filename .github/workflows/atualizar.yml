@@ -40,7 +40,10 @@ jobs:
           pega quanto-custa-deputados deputados '/docs/dados/*/fornecedores/' '/docs/dados/*/resumo.json'
           pega quanto-custa-senadores senadores '/docs/dados/*/fornecedores.json' '/docs/dados/*/resumo.json'
           pega quanto-custa-deputados-estaduais estaduais '/docs/dados/*/*/fornecedores.json'
-          pega quanto-custa-municipios municipios '/docs/dados/f/' '/docs/dados/resumo.json'
+          pega quanto-custa-municipios municipios '/docs/dados/resumo.json'
+          # o nota a nota do Ceará mora em dois repositórios à parte (de 2023 em diante e o histórico)
+          pega quanto-custa-municipios-ce-detalhe municipios-detalhe '/docs/dados/f/'
+          pega quanto-custa-municipios-ce-detalhe-historico municipios-historico '/docs/dados/f/'
           du -sh "$F"/*
       - name: Coletar na PGFN, cruzar e montar o site
         run: python atualizar.py --fontes "$RUNNER_TEMP/fontes" ${{ github.event.inputs.forcar == 'sim' && '--forcar' || '' }}

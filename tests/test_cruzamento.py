@@ -44,3 +44,28 @@ def test_publico_fica_fora():
     assert publico("MUNICIPIO DE MARACANAU") and publico("ESTADO DA BAHIA") and publico("INSTITUTO NACIONAL DO SEGURO SOCIAL")
     assert publico("FUNDO ESTADUAL DE SAUDE")
     assert not publico("FORTAL TERCEIRIZACAO DE MAO DE OBRA LTDA") and not publico("SANTA CASA DE MISERICORDIA DE SOBRAL")
+
+
+def test_nota_a_nota_do_ceara_em_repositorios_a_parte(tmp_path):
+    (tmp_path / "base").mkdir()
+    (tmp_path / "base" / "resumo.json").write_text(json.dumps({"municipios": [{"sim": "002", "nome": "ABAIARA"}]}))
+    for rep, ano, v in (("det", 2025, 100.0), ("hist", 2019, 50.0)):
+        (tmp_path / rep / "f" / "002").mkdir(parents=True)
+        (tmp_path / rep / "f" / "002" / f"{ano}.json").write_text(json.dumps({"colunas": ["nome", "cnpj", "tipo", "municipio", "valor", "notas"],
+                                                                                "linhas": [["POSTO", "33000167000101", "PJ", "X", v, 1]]}))
+    r = Recebimentos()
+    r.ler_municipios(tmp_path / "base", [tmp_path / "det", tmp_path / "hist"])
+    x = r.resumo_de("33000167")["municipios"]
+    assert x["v"] == 150.0 and [int(a) for a in x["anos"]] == [2019, 2025]
+
+
+def test_fonte_vazia_nao_passa_por_ok(tmp_path, monkeypatch):
+    """14/12/2026: a pasta do Ceará mudou de lugar e o site mostrou R$ 0 com a situação "ok"."""
+    import pytest
+    import atualizar
+    for f in ("ler_emendas", "ler_deputados", "ler_senadores", "ler_estaduais"):
+        monkeypatch.setattr(Recebimentos, f, lambda self, *_, f=f: self.add(f[4:], "33000167000101", 10.0, "2025", quem="X"))
+    monkeypatch.setattr(atualizar.S, "get", lambda *a, **k: type("R", (), {"content": b""})())
+    monkeypatch.setattr(atualizar, "gravar", lambda *a: pytest.fail("não podia gravar"))
+    with pytest.raises(RuntimeError, match="municipios"):
+        atualizar.cruzar(None, tmp_path, "t")
